@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon espace — MindGuard</title><meta name="description" content="MindGuard donne une mémoire à ton IA. Tu remplis un profil une fois, elle s'adapte à toi partout."><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css"></head><body data-p="dashboard">
+<main class="w" style="padding-top:30px"><div id="app"></div></main>
+<script src="assets/app.js"></script><script>
+function draw(){const a=S.get('l1'),b=S.get('l2')||{},c=S.get('l3')||{},app=$('#app');
+if(!a){app.innerHTML='<div class="card c"><h2>Pas encore de profil</h2><p class="mut" style="margin:8px 0 16px">Crée-le en 2 minutes.</p><a class="btn" href="start.html">Créer mon profil</a></div>';return}
+const pr=(b.projects||[]).map((p,i)=>`<li style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">${esc(p)}<a href="#" data-d="${i}" class="mut">Retirer</a></li>`).join('')||'<p class="mut">Aucun projet.</p>';
+const priv=Object.values(c).some(Boolean);
+app.innerHTML=`<h1 style="font-size:2rem">Salut ${esc(a.nickname)} 👋</h1><div class="grid" style="margin-top:20px">
+<div class="card"><h3>Profil</h3><p class="mut" style="margin-top:8px">${esc(a.lang)} · style ${esc(a.style.toLowerCase())}<br>${esc(a.tz)}${b.level?'<br>'+esc(b.level):''}</p><a href="start.html" class="btn g" style="margin-top:14px">Modifier</a></div>
+<div class="card"><h3>Utilisation ce mois</h3><p class="price">0 <small>/ 100 appels</small></p><div class="bar"><i style="width:0"></i></div><p class="mut" style="margin-top:8px;font-size:.88rem">Plan Gratuit · <a href="pricing.html">Passer à Pro</a></p></div>
+<div class="card"><h3>Espace privé</h3><p class="mut" style="margin-top:8px">${priv?'Renseigné, chiffré.':'Vide. Rien n\'est partagé.'}</p></div></div>
+<div class="card" style="margin-top:14px"><h3>Mes projets</h3><ul style="list-style:none;padding:0;margin:10px 0">${pr}</ul><div class="row" style="margin:0"><input class="in" id="np" placeholder="Nouveau projet" style="flex:1"><button class="btn" id="add">Ajouter</button></div></div>
+<div class="card" style="margin-top:14px"><h3>Mes données</h3><p class="mut">Elles t'appartiennent.</p><div class="row"><button class="btn g" id="exp">Exporter mes données</button><button class="btn r" id="del">Tout effacer</button></div></div>`;
+$('#add').onclick=()=>{const v=$('#np').value.trim();if(!v)return;b.projects=[...(b.projects||[]),v];S.set('l2',b);draw();toast('Projet ajouté')};
+$$('[data-d]').forEach(x=>x.onclick=e=>{e.preventDefault();b.projects.splice(+x.dataset.d,1);S.set('l2',b);draw()});
+$('#exp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({l1:a,l2:b,l3:c},null,2)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='mindguard-donnees.json';l.click();toast('Export téléchargé')};
+$('#del').onclick=()=>modal('<h3>Tout effacer ?</h3><p class="mut" style="margin-top:8px">Profil, projets et espace privé seront supprimés. Action définitive.</p>',()=>{S.clear();draw();toast('Tout est effacé')},'Effacer')}
+draw();</script></body></html>
