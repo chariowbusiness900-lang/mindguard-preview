@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Créer mon profil — MindGuard</title><meta name="description" content="MindGuard donne une mémoire à ton IA. Tu remplis un profil une fois, elle s'adapte à toi partout."><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css"></head><body data-p="start">
+<main class="w" style="max-width:560px;padding-top:30px"><div class="bar"><i id="pg" style="width:33%"></i></div><p class="mut" id="st" style="margin:8px 0 0;font-size:.85rem">Étape 1 sur 3</p>
+<section class="card" style="margin-top:14px" data-s="1"><h2>L'essentiel</h2><p class="mut">Un surnom suffit. Jamais besoin de ton vrai nom.</p>
+<label>Surnom *</label><input class="in" id="nick" placeholder="Ex : Kodjo" maxlength="30">
+<label>Langue</label><div class="chips" data-g="lang"><button class="chip on">Français</button><button class="chip">English</button><button class="chip">Les deux</button></div>
+<label>Style de réponse</label><div class="chips" data-g="style"><button class="chip on">Simple</button><button class="chip">Détaillé</button><button class="chip">Court</button><button class="chip">Pro</button></div>
+<label>Fuseau horaire</label><select class="in" id="tz"><option>Africa/Lome</option><option>Africa/Abidjan</option><option>Africa/Douala</option><option>Europe/Paris</option><option>America/Toronto</option></select></section>
+<section class="card hide" style="margin-top:14px" data-s="2"><h2>Ton travail</h2><p class="mut">Facultatif. Passe si tu veux.</p>
+<label>Ton niveau</label><div class="chips" data-g="level"><button class="chip">Collège / Lycée</button><button class="chip">Université</button><button class="chip">Pro</button><button class="chip">Expert</button></div>
+<label>Projets (un par ligne)</label><textarea class="in" id="proj" rows="3" placeholder="Boutique en ligne&#10;Mémoire de licence"></textarea>
+<label>Outils que tu utilises</label><input class="in" id="tools" placeholder="Excel, Canva, WhatsApp…">
+<label>Objectif du mois</label><input class="in" id="goal" placeholder="Ex : obtenir 10 clients"></section>
+<section class="card hide" style="margin-top:14px" data-s="3"><h2>Ton espace privé</h2><p class="mut">Facultatif. Cette couche est chiffrée. Tu peux tout effacer à tout moment.</p>
+<label>Date de naissance</label><input class="in" type="date" id="dob"><label>Tes valeurs</label><input class="in" id="val" placeholder="Honnêteté, famille…"><label>Tes limites (ce que l'IA doit éviter)</label><input class="in" id="lim"><label>Contexte personnel</label><textarea class="in" id="ctx" rows="3"></textarea></section>
+<div class="row"><button class="btn g" id="skip">Passer</button><button class="btn" id="next" style="flex:1">Continuer</button></div></main>
+<script src="assets/app.js"></script><script>
+let st=1;const V={lang:'Français',style:'Simple',level:''};
+$$('.chips').forEach(g=>g.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;$$('.chip',g).forEach(x=>x.classList.remove('on'));c.classList.add('on');V[g.dataset.g]=c.textContent});
+function show(){$$('[data-s]').forEach(s=>s.classList.toggle('hide',s.dataset.s!=st));$('#pg').style.width=st*33.3+'%';$('#st').textContent='Étape '+st+' sur 3';$('#skip').classList.toggle('hide',st==1);$('#next').textContent=st==3?'Terminer':'Continuer'}
+function done(){const l1={nickname:$('#nick').value.trim(),lang:V.lang,style:V.style,tz:$('#tz').value};const l2={level:V.level,projects:$('#proj').value.split('\n').map(x=>x.trim()).filter(Boolean),tools:$('#tools').value,goal:$('#goal').value};const l3={dob:$('#dob').value,values:$('#val').value,limits:$('#lim').value,context:$('#ctx').value};S.set('l1',l1);S.set('l2',l2);S.set('l3',l3);location.href='connect.html?ok=1'}
+$('#next').onclick=()=>{if(st==1&&!$('#nick').value.trim())return toast('Un surnom est nécessaire');st==3?done():(st++,show())};
+$('#skip').onclick=()=>st==3?done():(st++,show());
+</script></body></html>
