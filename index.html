@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
     <title>MindGuard MCP - Live Preview</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
@@ -18,7 +19,7 @@
             padding: 20px;
         }
         .container {
-            max-width: 800px;
+            max-width: 860px;
             width: 100%;
             background: linear-gradient(135deg, #0b0f19 0%, #1a102f 100%);
             border: 3px solid #00ffcc;
@@ -52,6 +53,8 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+        @media(max-width: 768px) { .grid { grid-template-columns: 1fr; } }
         .panel {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -65,10 +68,22 @@
             font-size: 18px;
             margin-bottom: 12px;
         }
+        .endpoint-url {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: #ff007f;
+            word-break: break-all;
+            border: 1px solid rgba(255,0,127,0.3);
+            margin-top: 8px;
+            display: block;
+        }
         input, textarea {
             width: 100%;
             background: #05050a;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255,255,255,0.2);
             padding: 12px;
             border-radius: 8px;
             color: #fff;
@@ -88,6 +103,12 @@
             width: 100%;
         }
         button:hover { opacity: 0.9; }
+        button.secondary {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 10px;
+        }
         .log-box {
             background: #020205;
             padding: 15px;
@@ -116,9 +137,22 @@
         <div class="header">
             <div>
                 <h1>MindGuard MCP</h1>
-                <p style="color: #a0aec0; font-size: 14px; margin-top: 4px;">Live Memory & Client-Side JS Integration</p>
+                <p style="color: #a0aec0; font-size: 14px; margin-top: 4px;">Live Memory &mdash; connect&eacute; au serveur MCP v3.0.0</p>
             </div>
-            <div class="badge">🟢 LIVE ACTIVE</div>
+            <div class="badge">🟢 LIVE &bull; KV PERSISTANT</div>
+        </div>
+
+        <div class="grid">
+            <div class="panel" style="margin-bottom:0">
+                <h3>MCP Endpoint (JSON-RPC)</h3>
+                <p style="color:#a0aec0;font-size:14px">Connecte tes IA directement :</p>
+                <code class="endpoint-url">https://mindguard.chariowbusiness900.workers.dev/mcp</code>
+            </div>
+            <div class="panel" style="margin-bottom:0">
+                <h3>SSE Transport</h3>
+                <p style="color:#a0aec0;font-size:14px">Flux temps réel pour clients MCP :</p>
+                <code class="endpoint-url">https://mindguard.chariowbusiness900.workers.dev/sse</code>
+            </div>
         </div>
 
         <div class="panel">
@@ -129,8 +163,8 @@
         </div>
 
         <div class="panel">
-            <h3>📡 Console & Log MCP</h3>
-            <button onclick="fetchLiveKey()" style="background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 10px;">Consulter la clé (k1)</button>
+            <h3>📡 Console &amp; Log MCP</h3>
+            <button onclick="fetchLiveKey()" class="secondary">Consulter la clé (k1)</button>
             <div class="log-box" id="logOutput">// En attente d'interaction live...</div>
         </div>
 
@@ -140,60 +174,54 @@
     </div>
 
     <script>
-        // Live client-side MCP memory engine using localStorage + Workers bridge
-        const MCP_STORAGE_KEY = 'mindguard_mcp_store';
-
-        function getMemoryStore() {
-            try {
-                return JSON.parse(localStorage.getItem(MCP_STORAGE_KEY) || '{}');
-            } catch(e) {
-                return {};
-            }
-        }
-
-        function saveMemoryStore(store) {
-            localStorage.setItem(MCP_STORAGE_KEY, JSON.stringify(store));
-        }
+        // Live memory engine — branché sur le vrai serveur MCP (Cloudflare Worker + KV)
+        const API = 'https://mindguard.chariowbusiness900.workers.dev';
 
         function log(msg) {
             const box = document.getElementById('logOutput');
             const time = new Date().toLocaleTimeString();
-            box.innerText = \`[\${time}] \${msg}\\n\` + box.innerText;
+            box.innerText = '[' + time + '] ' + msg + '\n' + box.innerText;
         }
 
-        function saveLiveKey() {
+        async function saveLiveKey() {
             const key = document.getElementById('liveKey').value.trim() || 'k1';
             const value = document.getElementById('liveVal').value.trim();
-            
-            const store = getMemoryStore();
-            store[key] = { value, updatedAt: new Date().toISOString() };
-            saveMemoryStore(store);
-
-            log(\`SUCCESS: Clé '\${key}' enregistrée en direct.\`);
-            alert(\`Clé '\${key}' enregistrée avec succès !\`);
+            log('POST /memory {action: store, key: ' + key + '} ...');
+            try {
+                const res = await fetch(API + '/memory', {
+                    method: 'POST',
+                    mode: 'cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'store', key, value })
+                });
+                const data = await res.json();
+                log('SUCCESS: clé "' + key + '" enregistrée dans KV persistant. → ' + JSON.stringify(data));
+            } catch (err) {
+                log('ERREUR: ' + err.message);
+            }
         }
 
-        function fetchLiveKey() {
+        async function fetchLiveKey() {
             const key = document.getElementById('liveKey').value.trim() || 'k1';
-            const store = getMemoryStore();
-            const item = store[key];
-
-            if (item) {
-                log(\`RETRIEVED [\${key}]: \${item.value} (Mis à jour: \${item.updatedAt})\`);
-                document.getElementById('liveVal').value = item.value;
-            } else {
-                log(\`WARNING: Aucune donnée trouvée pour la clé '\${key}'.\`);
+            log('POST /memory {action: get, key: ' + key + '} ...');
+            try {
+                const res = await fetch(API + '/memory', {
+                    method: 'POST',
+                    mode: 'cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'get', key })
+                });
+                const data = await res.json();
+                const v = data.value ?? data.result ?? JSON.stringify(data);
+                document.getElementById('liveVal').value = typeof v === 'string' ? v : JSON.stringify(v, null, 2);
+                log('RETRIEVED [' + key + ']: ' + (typeof v === 'string' ? v : JSON.stringify(v)));
+            } catch (err) {
+                log('ERREUR: ' + err.message);
             }
         }
 
-        // Auto initialize k1 on load
         window.addEventListener('load', () => {
-            const store = getMemoryStore();
-            if (!store['k1']) {
-                store['k1'] = { value: 'Valeur initiale par défaut pour k1', updatedAt: new Date().toISOString() };
-                saveMemoryStore(store);
-            }
-            log('MindGuard MCP Client Engine Initialized. Ready for live operations.');
+            log('MindGuard MCP Client Engine initialisé. API: ' + API);
         });
     </script>
 </body>
