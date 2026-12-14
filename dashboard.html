@@ -7,7 +7,7 @@ const pr=(b.projects||[]).map((p,i)=>`<li style="display:flex;justify-content:sp
 const priv=Object.values(c).some(Boolean);
 app.innerHTML=`<h1 style="font-size:2rem">Salut ${esc(a.nickname)} 👋</h1><div class="grid" style="margin-top:20px">
 <div class="card"><h3>Profil</h3><p class="mut" style="margin-top:8px">${esc(a.lang)} · style ${esc(a.style.toLowerCase())}<br>${esc(a.tz)}${b.level?'<br>'+esc(b.level):''}</p><div id="cfx" style="margin-top:8px"></div><a href="start.html" class="btn g" style="margin-top:14px">Modifier</a></div>
-<div class="card"><h3>Utilisation ce mois</h3><p class="price">0 <small>/ 100 appels</small></p><div class="bar"><i style="width:0"></i></div><p class="mut" style="margin-top:8px;font-size:.88rem">Plan Gratuit · <a href="pricing.html">Passer à Pro</a></p></div>
+<div class="card"><h3>Utilisation ce mois</h3><p class="price" id="usetxt">… <small>/ 100 appels</small></p><div class="bar"><i id="usebar" style="width:0"></i></div><p class="mut" style="margin-top:8px;font-size:.88rem">Plan Gratuit · <a href="pricing.html">Passer à Pro</a></p></div>
 <div class="card"><h3>Espace privé</h3><p class="mut" style="margin-top:8px">${priv?'Renseigné, chiffré.':'Vide. Rien n\'est partagé.'}</p></div></div>
 <div class="card" style="margin-top:14px"><h3>Mes projets</h3><ul style="list-style:none;padding:0;margin:10px 0">${pr}</ul><div class="row" style="margin:0"><input class="in" id="np" placeholder="Nouveau projet" style="flex:1"><button class="btn" id="add">Ajouter</button></div></div>
 <div class="card" style="margin-top:14px"><h3>Mémoire cloud (KV Cloudflare)</h3><p class="mut" id="cloudnote">Synchronisation…</p><ul style="list-style:none;padding:0;margin:10px 0" id="memlist"></ul><div class="row" style="margin:0"><button class="btn g" id="syncbtn" style="padding:8px 14px;font-size:.9rem">Rafraîchir</button></div></div>
@@ -19,34 +19,42 @@ $('#del').onclick=()=>modal('<h3>Tout effacer ?</h3><p class="mut" style="margin
 const cf=S.get('l3')&&S.get('l3').custom||[],ins=S.get('l2')&&S.get('l2').instructions;
 const cfx=document.getElementById('cfx');
 if(cfx){let h='';if(ins)h+='<p class="mut" style="font-size:.85rem;margin-top:6px"><b>Instructions :</b> '+esc(ins)+'</p>';cf.forEach(f=>{h+='<p class="mut" style="font-size:.85rem;margin-top:6px"><b>'+esc(f.label)+' :</b> '+esc(f.value)+'</p>'});cfx.innerHTML=h;}
-const sb=document.getElementById('syncbtn');if(sb)sb.onclick=()=>syncCloud();draw();</script><script>
+draw();</script><script>
 const MG_API='https://mindguard.chariowbusiness900.workers.dev';
 async function mgMem(action,key,value){const res=await fetch(MG_API+'/memory',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,key,value})});return res.json()}
-async function syncCloud(){
+/* CLOUD-FIRST : le cloud écrase le local à chaque chargement */
+async function cloudFirst(){
   try{
     const p=await mgMem('get','profile_main');
-    const local=S.get('l1');
     if(p&&p.success&&p.data&&p.data.value){
       const cp=JSON.parse(p.data.value);
-      if(!local){S.set('l1',cp.l1);if(cp.l2)S.set('l2',cp.l2);if(cp.l3)S.set('l3',cp.l3);draw();toast('Profil importé depuis le cloud ✓');}
-      else{const el=document.getElementById('cloudnote');if(el)el.textContent='Cloud synchronisé ✓ (profil « '+(cp.l1&&cp.l1.nickname||'?')+' »)';}
-    } else if(local){
-      const el=document.getElementById('cloudnote');if(el)el.textContent='Profil local non encore poussé vers le cloud — repasse par « Modifier » pour synchroniser.';
-    } else {
-      const el=document.getElementById('cloudnote');if(el)el.textContent='Aucun profil dans le cloud ni en local.';
-    }
-    const res=await fetch(MG_API+'/memory');const data=await res.json();
+      if(cp.l1){S.set('l1',cp.l1);S.set('l2',cp.l2||{});S.set('l3',cp.l3||{});draw();const el=document.getElementById('cloudnote');if(el)el.textContent='Synchronisé avec le cloud ✓';}
+    } else { const el=document.getElementById('cloudnote'); if(el&&!S.get('l1'))el.textContent='Aucun profil dans le cloud. Crée ton profil ou remplis-le depuis ton IA.'; }
+  }catch(e){}
+  /* usage réel */
+  try{
+    const s=await (await fetch(MG_API+'/api/status')).json();
+    const u=s.usage?s.usage.count:0; const max=100;
+    const t=document.getElementById('usetxt'), b=document.getElementById('usebar');
+    if(t)t.innerHTML=u+' <small>/ '+max+' appels</small>';
+    if(b)b.style.width=Math.min(100,u/max*100)+'%';
+  }catch(e){}
+  /* liste mémoires cloud */
+  try{
+    const data=await (await fetch(MG_API+'/memory')).json();
     const box=document.getElementById('memlist');
     if(box){
-      if(data.success&&data.memories&&data.memories.length){
-        box.innerHTML=data.memories.filter(m=>m.key!=='usage_mois').slice(0,20).map(m=>{
+      const ms=(data.memories||[]).filter(m=>m.key!=='usage_mois');
+      if(ms.length){
+        box.innerHTML=ms.slice(0,20).map(m=>{
           const v=(m.value&&typeof m.value==='object')?(m.value.value||JSON.stringify(m.value)):String(m.value||'');
           const short=v.slice(0,90);
           return '<li style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="mono" style="font-size:.8rem">'+esc(m.key)+'</span><br><span class="mut" style="font-size:.85rem">'+esc(short)+(v.length>90?'…':'')+'</span></li>';
         }).join('');
-      } else box.innerHTML='<p class="mut">La mémoire cloud est vide. Remplis ton profil ou enregistre une mémoire depuis ton IA.</p>';
+      } else box.innerHTML='<p class="mut">La mémoire cloud est vide.</p>';
     }
-  }catch(e){const el=document.getElementById('cloudnote');if(el)el.textContent='Cloud injoignable : '+e.message}
+  }catch(e){}
 }
-if(document.getElementById('cloudnote')||document.getElementById('memlist'))syncCloud();
+cloudFirst();
+$('#syncbtn').onclick=()=>cloudFirst();
 </script></body></html>
