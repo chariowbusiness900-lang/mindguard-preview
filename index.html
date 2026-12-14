@@ -1,228 +1,34 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-    <title>MindGuard MCP - Live Preview</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            background-color: #05050a;
-            font-family: 'Outfit', sans-serif;
-            color: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-        .container {
-            max-width: 860px;
-            width: 100%;
-            background: linear-gradient(135deg, #0b0f19 0%, #1a102f 100%);
-            border: 3px solid #00ffcc;
-            box-shadow: 0 0 60px rgba(0, 255, 204, 0.25);
-            border-radius: 20px;
-            padding: 40px;
-        }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            padding-bottom: 20px;
-        }
-        .badge {
-            background: rgba(0, 255, 204, 0.15);
-            color: #00ffcc;
-            border: 1px solid #00ffcc;
-            padding: 6px 16px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
-            font-weight: 700;
-            border-radius: 6px;
-            text-transform: uppercase;
-        }
-        h1 {
-            font-size: 36px;
-            font-weight: 900;
-            background: linear-gradient(90deg, #ffffff 30%, #00ffcc 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-        @media(max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-        .panel {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 25px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-        }
-        .panel h3 {
-            color: #00ffcc;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 18px;
-            margin-bottom: 12px;
-        }
-        .endpoint-url {
-            background: rgba(0, 0, 0, 0.5);
-            padding: 10px 14px;
-            border-radius: 6px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
-            color: #ff007f;
-            word-break: break-all;
-            border: 1px solid rgba(255,0,127,0.3);
-            margin-top: 8px;
-            display: block;
-        }
-        input, textarea {
-            width: 100%;
-            background: #05050a;
-            border: 1px solid rgba(255,255,255,0.2);
-            padding: 12px;
-            border-radius: 8px;
-            color: #fff;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 14px;
-            margin-bottom: 10px;
-        }
-        button {
-            background: linear-gradient(135deg, #00ffcc 0%, #00bfff 100%);
-            color: #05050a;
-            border: none;
-            padding: 12px 20px;
-            font-weight: 800;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            width: 100%;
-        }
-        button:hover { opacity: 0.9; }
-        button.secondary {
-            background: rgba(255,255,255,0.08);
-            color: #fff;
-            border: 1px solid rgba(255,255,255,0.2);
-            margin-bottom: 10px;
-        }
-        .log-box {
-            background: #020205;
-            padding: 15px;
-            border-radius: 8px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
-            color: #00ffcc;
-            max-height: 180px;
-            overflow-y: auto;
-            border: 1px solid rgba(0,255,204,0.3);
-            margin-top: 10px;
-        }
-        .footer {
-            text-align: center;
-            font-size: 13px;
-            color: #ff007f;
-            font-family: 'JetBrains Mono', monospace;
-            margin-top: 20px;
-            border-top: 1px solid rgba(255,255,255,0.1);
-            padding-top: 15px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <div>
-                <h1>MindGuard MCP</h1>
-                <p style="color: #a0aec0; font-size: 14px; margin-top: 4px;">Live Memory &mdash; connect&eacute; au serveur MCP v3.0.0</p>
-            </div>
-            <div class="badge">🟢 LIVE &bull; KV PERSISTANT</div>
-        </div>
-
-        <div class="grid">
-            <div class="panel" style="margin-bottom:0">
-                <h3>MCP Endpoint (JSON-RPC)</h3>
-                <p style="color:#a0aec0;font-size:14px">Connecte tes IA directement :</p>
-                <code class="endpoint-url">https://mindguard.chariowbusiness900.workers.dev/mcp</code>
-            </div>
-            <div class="panel" style="margin-bottom:0">
-                <h3>SSE Transport</h3>
-                <p style="color:#a0aec0;font-size:14px">Flux temps réel pour clients MCP :</p>
-                <code class="endpoint-url">https://mindguard.chariowbusiness900.workers.dev/sse</code>
-            </div>
-        </div>
-
-        <div class="panel">
-            <h3>⚡ Test Live MCP Key (ex: k1)</h3>
-            <input type="text" id="liveKey" value="k1" placeholder="Clé (k1, k2...)" />
-            <textarea id="liveVal" placeholder="Valeur de la mémoire...">Données synchronisées pour k1 en direct.</textarea>
-            <button onclick="saveLiveKey()">Enregistrer la clé live (k1)</button>
-        </div>
-
-        <div class="panel">
-            <h3>📡 Console &amp; Log MCP</h3>
-            <button onclick="fetchLiveKey()" class="secondary">Consulter la clé (k1)</button>
-            <div class="log-box" id="logOutput">// En attente d'interaction live...</div>
-        </div>
-
-        <div class="footer">
-            CHARIOWBUSINESS &bull; GITHUB: @chariowbusiness900-lang
-        </div>
-    </div>
-
-    <script>
-        // Live memory engine — branché sur le vrai serveur MCP (Cloudflare Worker + KV)
-        const API = 'https://mindguard.chariowbusiness900.workers.dev';
-
-        function log(msg) {
-            const box = document.getElementById('logOutput');
-            const time = new Date().toLocaleTimeString();
-            box.innerText = '[' + time + '] ' + msg + '\n' + box.innerText;
-        }
-
-        async function saveLiveKey() {
-            const key = document.getElementById('liveKey').value.trim() || 'k1';
-            const value = document.getElementById('liveVal').value.trim();
-            log('POST /memory {action: store, key: ' + key + '} ...');
-            try {
-                const res = await fetch(API + '/memory', {
-                    method: 'POST',
-                    mode: 'cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'store', key, value })
-                });
-                const data = await res.json();
-                log('SUCCESS: clé "' + key + '" enregistrée dans KV persistant. → ' + JSON.stringify(data));
-            } catch (err) {
-                log('ERREUR: ' + err.message);
-            }
-        }
-
-        async function fetchLiveKey() {
-            const key = document.getElementById('liveKey').value.trim() || 'k1';
-            log('POST /memory {action: get, key: ' + key + '} ...');
-            try {
-                const res = await fetch(API + '/memory', {
-                    method: 'POST',
-                    mode: 'cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'get', key })
-                });
-                const data = await res.json();
-                const v = data.value ?? data.result ?? JSON.stringify(data);
-                document.getElementById('liveVal').value = typeof v === 'string' ? v : JSON.stringify(v, null, 2);
-                log('RETRIEVED [' + key + ']: ' + (typeof v === 'string' ? v : JSON.stringify(v)));
-            } catch (err) {
-                log('ERREUR: ' + err.message);
-            }
-        }
-
-        window.addEventListener('load', () => {
-            log('MindGuard MCP Client Engine initialisé. API: ' + API);
-        });
-    </script>
-</body>
-</html>
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><title>Créer mon profil — MindGuard</title><meta name="description" content="MindGuard donne une mémoire à ton IA. Tu remplis un profil une fois, elle s'adapte à toi partout."><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css?v=20261214"></head><body data-p="start">
+<main class="w" style="max-width:560px;padding-top:30px"><div class="bar"><i id="pg" style="width:33%"></i></div><p class="mut" id="st" style="margin:8px 0 0;font-size:.85rem">Étape 1 sur 3</p>
+<section class="card" style="margin-top:14px" data-s="1"><h2>L'essentiel</h2><p class="mut">Un surnom suffit. Jamais besoin de ton vrai nom.</p>
+<label>Surnom *</label><input class="in" id="nick" placeholder="Ex : Kodjo" maxlength="30">
+<label>Langue</label><div class="chips" data-g="lang"><button class="chip on">Français</button><button class="chip">English</button><button class="chip">Les deux</button><button class="chip add" data-add="lang">+ Ajouter</button></div>
+<label>Style de réponse</label><div class="chips" data-g="style"><button class="chip on">Simple</button><button class="chip">Détaillé</button><button class="chip">Court</button><button class="chip">Pro</button><button class="chip add" data-add="style">+ Ajouter</button></div>
+<label>Fuseau horaire</label><select class="in" id="tz"><option>Africa/Lome</option><option>Africa/Abidjan</option><option>Africa/Douala</option><option>Africa/Lagos</option><option>Africa/Nairobi</option><option>Europe/Paris</option><option>Europe/London</option><option>America/Toronto</option><option>America/New_York</option><option>Asia/Dubai</option></select>
+<label>Surnom utilisé en public (facultatif)</label><input class="in" id="pubnick" placeholder="Ex : M. K."></section>
+<section class="card hide" style="margin-top:14px" data-s="2"><h2>Ton travail</h2><p class="mut">Facultatif. Passe si tu veux.</p>
+<label>Ton niveau</label><div class="chips" data-g="level"><button class="chip">Collège / Lycée</button><button class="chip">Université</button><button class="chip">Pro</button><button class="chip">Expert</button><button class="chip add" data-add="level">+ Ajouter</button></div>
+<label>Projets (un par ligne)</label><textarea class="in" id="proj" rows="3" placeholder="Boutique en ligne&#10;Mémoire de licence"></textarea>
+<label>Outils que tu utilises</label><input class="in" id="tools" placeholder="Excel, Canva, WhatsApp…">
+<label>Objectif du mois</label><input class="in" id="goal" placeholder="Ex : obtenir 10 clients">
+<label>Instructions personnalisées pour l'IA</label><textarea class="in" id="instr" rows="3" placeholder="Ex : parle-moi simplement, cite des exemples locaux, évite le jargon…"></textarea>
+<label>Ta routine / agenda (facultatif)</label><input class="in" id="routine" placeholder="Ex : cours le matin, boutique l'après-midi"></section>
+<section class="card hide" style="margin-top:14px" data-s="3"><h2>Ton espace privé</h2><p class="mut">Facultatif. Cette couche est chiffrée. Tu peux tout effacer à tout moment.</p>
+<label>Date de naissance</label><input class="in" type="date" id="dob"><label>Tes valeurs</label><input class="in" id="val" placeholder="Honnêteté, famille…"><label>Tes limites (ce que l'IA doit éviter)</label><input class="in" id="lim"><label>Contexte personnel</label><textarea class="in" id="ctx" rows="3"></textarea>
+<label>Champs personnalisés</label><p class="mut" style="font-size:.85rem">Ajoute autant de rubriques que tu veux (ex : « Ma boutique », « Ma promo », « Mon budget »…).</p>
+<div id="cfields"></div><button class="btn g" id="addf" style="margin-top:8px;padding:8px 14px;font-size:.9rem">+ Ajouter un champ</button></section>
+<div class="row"><button class="btn g" id="skip">Passer</button><button class="btn" id="next" style="flex:1">Continuer</button></div></main>
+<script src="assets/app.js?v=20261214"></script><script>
+let st=1;const V={lang:'Français',style:'Simple',level:''};
+$$('.chips').forEach(g=>g.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;if(c.classList.contains('add')){const inp=document.createElement('input');inp.className='in';inp.placeholder='Ta propre option + Entrée';inp.style.margin='6px 0 0';g.insertBefore(inp,c);inp.focus();inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();const v=inp.value.trim();if(!v){inp.remove();return}const b=document.createElement('button');b.className='chip on';b.textContent=v;g.insertBefore(b,c);V[g.dataset.g]=v;inp.remove();toast('Option « '+v+' » ajoutée')}if(ev.key==='Escape')inp.remove()};return}$$('.chip',g).forEach(x=>x.classList.remove('on'));c.classList.add('on');V[g.dataset.g]=c.textContent});
+function addField(label,value){const d=document.createElement('div');d.style.cssText='display:flex;gap:6px;margin-top:6px';const l=document.createElement('input');l.className='in cf-l';l.placeholder='Titre';l.style.flex='1';l.value=label||'';const vv=document.createElement('input');vv.className='in cf-v';vv.placeholder='Contenu';vv.style.flex='2';vv.value=value||'';const del=document.createElement('button');del.className='btn r';del.textContent='×';del.style.padding='8px 12px';del.onclick=()=>d.remove();d.append(l,vv,del);$('#cfields').append(d)}
+$('#addf').onclick=()=>addField();
+function show(){$$('[data-s]').forEach(s=>s.classList.toggle('hide',s.dataset.s!=st));$('#pg').style.width=st*33.3+'%';$('#st').textContent='Étape '+st+' sur 3';$('#skip').classList.toggle('hide',st==1);$('#next').textContent=st==3?'Terminer':'Continuer'}
+function done(){const l1={nickname:$('#nick').value.trim(),publicAlias:$('#pubnick').value.trim(),lang:V.lang,style:V.style,tz:$('#tz').value};const l2={level:V.level,projects:$('#proj').value.split('\n').map(x=>x.trim()).filter(Boolean),tools:$('#tools').value,goal:$('#goal').value,instructions:$('#instr').value,routine:$('#routine').value};const custom=$$('#cfields > div').map(d=>({label:$('.cf-l',d).value.trim(),value:$('.cf-v',d).value.trim()})).filter(f=>f.label&&f.value);const l3={dob:$('#dob').value,values:$('#val').value,limits:$('#lim').value,context:$('#ctx').value,custom};S.set('l1',l1);S.set('l2',l2);S.set('l3',l3);location.href='connect.html?ok=1'}
+$('#next').onclick=()=>{if(st==1&&!$('#nick').value.trim())return toast('Un surnom est nécessaire');st==3?done():(st++,show())};
+$('#skip').onclick=()=>st==3?done():(st++,show());
+const e1=S.get('l1'),e2=S.get('l2'),e3=S.get('l3');
+if(e1){$('#nick').value=e1.nickname||'';$('#pubnick').value=e1.publicAlias||'';if(e1.tz)$('#tz').value=e1.tz}
+if(e2){$('#proj').value=(e2.projects||[]).join('\n');$('#tools').value=e2.tools||'';$('#goal').value=e2.goal||'';$('#instr').value=e2.instructions||'';$('#routine').value=e2.routine||''}
+if(e3){$('#dob').value=e3.dob||'';$('#val').value=e3.values||'';$('#lim').value=e3.limits||'';$('#ctx').value=e3.context||'';(e3.custom||[]).forEach(f=>addField(f.label,f.value))}
+</script></body></html>
