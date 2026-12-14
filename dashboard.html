@@ -15,12 +15,12 @@ app.innerHTML=`<h1 style="font-size:2rem">Salut ${esc(a.nickname)} 👋</h1><div
 $('#add').onclick=()=>{const v=$('#np').value.trim();if(!v)return;b.projects=[...(b.projects||[]),v];S.set('l2',b);draw();toast('Projet ajouté')};
 $$('[data-d]').forEach(x=>x.onclick=e=>{e.preventDefault();b.projects.splice(+x.dataset.d,1);S.set('l2',b);draw()});
 $('#exp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({l1:a,l2:b,l3:c},null,2)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='mindguard-donnees.json';l.click();toast('Export téléchargé')};
-$('#del').onclick=()=>modal('<h3>Tout effacer ?</h3><p class="mut" style="margin-top:8px">Profil, projets et espace privé seront supprimés. Action définitive.</p>',()=>{S.clear();draw();fetch('https://mindguard.chariowbusiness900.workers.dev/memory',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',key:'profile_main'})});toast('Tout est effacé (local + cloud)')},'Effacer')}
+$('#del').onclick=()=>modal('<h3>Tout effacer ?</h3><p class="mut" style="margin-top:8px">Profil, projets et espace privé seront supprimés. Action définitive.</p>',()=>{S.clear();draw();fetch('https://mindguard-mcp.chariowbusiness900.workers.dev/memory',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',key:'profile_main'})});toast('Tout est effacé (local + cloud)')},'Effacer')}
 const cf=S.get('l3')&&S.get('l3').custom||[],ins=S.get('l2')&&S.get('l2').instructions;
 const cfx=document.getElementById('cfx');
 if(cfx){let h='';if(ins)h+='<p class="mut" style="font-size:.85rem;margin-top:6px"><b>Instructions :</b> '+esc(ins)+'</p>';cf.forEach(f=>{h+='<p class="mut" style="font-size:.85rem;margin-top:6px"><b>'+esc(f.label)+' :</b> '+esc(f.value)+'</p>'});cfx.innerHTML=h;}
 draw();</script><script>
-const MG_API='https://mindguard.chariowbusiness900.workers.dev';
+const MG_API='https://mindguard-mcp.chariowbusiness900.workers.dev';
 async function mgMem(action,key,value){const res=await fetch(MG_API+'/memory',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,key,value})});return res.json()}
 /* CLOUD-FIRST : le cloud écrase le local à chaque chargement */
 async function cloudFirst(){

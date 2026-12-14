@@ -25,7 +25,7 @@ function addField(label,value){const d=document.createElement('div');d.style.css
 $('#addf').onclick=()=>addField();
 function show(){$$('[data-s]').forEach(s=>s.classList.toggle('hide',s.dataset.s!=st));$('#pg').style.width=st*33.3+'%';$('#st').textContent='Étape '+st+' sur 3';$('#skip').classList.toggle('hide',st==1);$('#next').textContent=st==3?'Terminer':'Continuer'}
 function done(){const l1={nickname:$('#nick').value.trim(),publicAlias:$('#pubnick').value.trim(),lang:V.lang,style:V.style,tz:$('#tz').value};const l2={level:V.level,projects:$('#proj').value.split('\n').map(x=>x.trim()).filter(Boolean),tools:$('#tools').value,goal:$('#goal').value,instructions:$('#instr').value,routine:$('#routine').value};const custom=$$('#cfields > div').map(d=>({label:$('.cf-l',d).value.trim(),value:$('.cf-v',d).value.trim()})).filter(f=>f.label&&f.value);const l3={dob:$('#dob').value,values:$('#val').value,limits:$('#lim').value,context:$('#ctx').value,custom};S.set('l1',l1);S.set('l2',l2);S.set('l3',l3);
-const MG_API='https://mindguard.chariowbusiness900.workers.dev';
+const MG_API='https://mindguard-mcp.chariowbusiness900.workers.dev';
 function mgPush(key,value){return fetch(MG_API+'/memory',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'store',key,value})}).then(r=>r.json()).catch(()=>null)};
 mgPush('profile_main', JSON.stringify({l1,l2,l3})).then(r=>{toast(r&&r.success?'Profil synchronisé sur le cloud ✓':'Cloud indisponible, profil gardé en local')});
 location.href='connect.html?ok=1'}
