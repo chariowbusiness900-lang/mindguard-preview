@@ -1,7 +1,7 @@
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const S={get:k=>{try{return JSON.parse(localStorage.getItem('mg_'+k))}catch{return null}},set:(k,v)=>localStorage.setItem('mg_'+k,JSON.stringify(v)),clear:()=>Object.keys(localStorage).filter(k=>k.startsWith('mg_')).forEach(k=>localStorage.removeItem(k))};
 const esc=t=>{const d=document.createElement('div');d.textContent=t??'';return d.innerHTML};
-const MCP='https://mcp.mindguard.app/mcp';
+const MCP='https://mindguard-mcp.chariowbusiness900.workers.dev/mcp';
 function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.append(t)}t.textContent=m;t.classList.add('s');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('s'),3000)}
 function modal(html,ok,label='Confirmer'){const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="card">'+html+'<div class="row"><button class="btn g" data-x>Annuler</button><button class="btn r" data-ok>'+label+'</button></div></div>';o.onclick=e=>{if(e.target===o||e.target.dataset.x!==undefined)o.remove();if(e.target.dataset.ok!==undefined){o.remove();ok()}};document.body.append(o)}
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast('Copié ✓'),()=>toast('Copie impossible'))}
