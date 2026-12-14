@@ -22,7 +22,6 @@ label{display:block;font-weight:700;font-size:.88rem;margin:16px 0 6px}
 .bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
 .mono{font-family:'JetBrains Mono',monospace;font-size:.85rem;word-break:break-all}
 .url{display:flex;gap:8px;align-items:center;background:#0B1220;color:#E7F3F1;border-radius:12px;padding:12px 14px}.url span{flex:1}.url button{background:#1c2740;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:700}
-.chat{border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:16px;font-size:.92rem}.chat b{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:6px}.chat.ok{border-color:var(--ac);background:var(--tint)}
 details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:700}details ol{margin:10px 0 0 20px}
 .price{font-size:2rem;font-weight:700}.price small{font-size:.9rem;color:var(--mut);font-weight:400}ul.l{list-style:none;padding:0;margin:14px 0}ul.l li{padding:5px 0 5px 22px;position:relative}ul.l li:before{content:"✓";position:absolute;left:0;color:var(--ac);font-weight:700}
 footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:.88rem}

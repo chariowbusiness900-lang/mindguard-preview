@@ -1,19 +1,19 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon espace — MindGuard</title><meta name="description" content="MindGuard donne une mémoire à ton IA. Tu remplis un profil une fois, elle s'adapte à toi partout."><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css?v=20261214"></head><body data-p="dashboard">
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon espace — MindGuard</title><meta name="description" content="Ton espace MindGuard : profil, projets, export et suppression de tes données."><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css?v=20261214"></head><body data-p="dashboard">
 <main class="w" style="padding-top:30px"><div id="app"></div></main>
 <script src="assets/app.js?v=20261214"></script><script>
 function draw(){const a=S.get('l1'),b=S.get('l2')||{},c=S.get('l3')||{},app=$('#app');
-if(!a){app.innerHTML='<div class="card c"><h2>Pas encore de profil</h2><p class="mut" style="margin:8px 0 16px">Crée-le en 2 minutes.</p><a class="btn" href="start.html">Créer mon profil</a></div>';return}
+if(!a){app.innerHTML='<div class="card c"><h2>Pas encore de profil</h2><p class="mut" style="margin:8px 0 16px">Crée-le en 2 minutes.</p><a class="btn" href="index.html">Créer mon profil</a></div>';return}
 const pr=(b.projects||[]).map((p,i)=>`<li style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">${esc(p)}<a href="#" data-d="${i}" class="mut">Retirer</a></li>`).join('')||'<p class="mut">Aucun projet.</p>';
 const priv=Object.values(c).some(Boolean);
 app.innerHTML=`<h1 style="font-size:2rem">Salut ${esc(a.nickname)} 👋</h1><div class="grid" style="margin-top:20px">
-<div class="card"><h3>Profil</h3><p class="mut" style="margin-top:8px">${esc(a.lang)} · style ${esc(a.style.toLowerCase())}<br>${esc(a.tz)}${b.level?'<br>'+esc(b.level):''}</p><div id="cfx" style="margin-top:8px"></div><a href="start.html" class="btn g" style="margin-top:14px">Modifier</a></div>
+<div class="card"><h3>Profil</h3><p class="mut" style="margin-top:8px">${esc(a.lang)} · style ${esc(a.style.toLowerCase())}<br>${esc(a.tz)}${b.level?'<br>'+esc(b.level):''}</p><div id="cfx" style="margin-top:8px"></div><a href="index.html" class="btn g" style="margin-top:14px">Modifier</a></div>
 <div class="card"><h3>Utilisation ce mois</h3><p class="price" id="usetxt">… <small>/ 100 appels</small></p><div class="bar"><i id="usebar" style="width:0"></i></div><p class="mut" style="margin-top:8px;font-size:.88rem">Plan Gratuit · <a href="pricing.html">Passer à Pro</a></p></div>
-<div class="card"><h3>Espace privé</h3><p class="mut" style="margin-top:8px">${priv?'Renseigné, chiffré.':'Vide. Rien n\'est partagé.'}</p></div></div>
+<div class="card"><h3>Espace privé</h3><p class="mut" style="margin-top:8px">${priv?'Renseigné.':'Vide. Rien n\'est partagé.'}</p></div></div>
 <div class="card" style="margin-top:14px"><h3>Mes projets</h3><ul style="list-style:none;padding:0;margin:10px 0">${pr}</ul><div class="row" style="margin:0"><input class="in" id="np" placeholder="Nouveau projet" style="flex:1"><button class="btn" id="add">Ajouter</button></div></div>
-<div class="card" style="margin-top:14px"><h3>Mémoire cloud (KV Cloudflare)</h3><p class="mut" id="cloudnote">Synchronisation…</p><ul style="list-style:none;padding:0;margin:10px 0" id="memlist"></ul><div class="row" style="margin:0"><button class="btn g" id="syncbtn" style="padding:8px 14px;font-size:.9rem">Rafraîchir</button></div></div>
+<div class="card" style="margin-top:14px"><h3>Synchronisation</h3><p class="mut" id="cloudnote">Synchronisation…</p><ul style="list-style:none;padding:0;margin:10px 0" id="memlist"></ul><div class="row" style="margin:0"><button class="btn g" id="syncbtn" style="padding:8px 14px;font-size:.9rem">Rafraîchir</button></div></div>
 <div class="card" style="margin-top:14px"><h3>Mes données</h3><p class="mut">Elles t'appartiennent.</p><div class="row"><button class="btn g" id="exp">Exporter mes données</button><button class="btn r" id="del">Tout effacer</button></div></div>`;
-$('#add').onclick=()=>{const v=$('#np').value.trim();if(!v)return;b.projects=[...(b.projects||[]),v];S.set('l2',b);draw();toast('Projet ajouté')};
-$$('[data-d]').forEach(x=>x.onclick=e=>{e.preventDefault();b.projects.splice(+x.dataset.d,1);S.set('l2',b);draw()});
+$('#add').onclick=()=>{const v=$('#np').value.trim();if(!v)return;b.projects=[...(b.projects||[]),v];S.set('l2',b);pushCloud();draw();toast('Projet ajouté')};
+$$('[data-d]').forEach(x=>x.onclick=e=>{e.preventDefault();b.projects.splice(+x.dataset.d,1);S.set('l2',b);pushCloud();draw()});
 $('#exp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({l1:a,l2:b,l3:c},null,2)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='mindguard-donnees.json';l.click();toast('Export téléchargé')};
 $('#del').onclick=()=>modal('<h3>Tout effacer ?</h3><p class="mut" style="margin-top:8px">Profil, projets et espace privé seront supprimés. Action définitive.</p>',()=>{S.clear();draw();fetch('https://mindguard-mcp.chariowbusiness900.workers.dev/memory',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',key:'profile_main'})});toast('Tout est effacé (local + cloud)')},'Effacer')}
 const cf=S.get('l3')&&S.get('l3').custom||[],ins=S.get('l2')&&S.get('l2').instructions;
@@ -21,6 +21,7 @@ const cfx=document.getElementById('cfx');
 if(cfx){let h='';if(ins)h+='<p class="mut" style="font-size:.85rem;margin-top:6px"><b>Instructions :</b> '+esc(ins)+'</p>';cf.forEach(f=>{h+='<p class="mut" style="font-size:.85rem;margin-top:6px"><b>'+esc(f.label)+' :</b> '+esc(f.value)+'</p>'});cfx.innerHTML=h;}
 draw();</script><script>
 const MG_API='https://mindguard-mcp.chariowbusiness900.workers.dev';
+function pushCloud(){const a=S.get('l1');if(!a)return;const c=S.get('l3')||{};return mgMem('store','profile_main',JSON.stringify({l1:a,l2:S.get('l2')||{},l3:{values:c.values,limits:c.limits,context:c.context,custom:c.custom}})).catch(()=>null)}
 async function mgMem(action,key,value){const res=await fetch(MG_API+'/memory',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,key,value})});return res.json()}
 /* CLOUD-FIRST : le cloud écrase le local à chaque chargement */
 async function cloudFirst(){
@@ -28,7 +29,7 @@ async function cloudFirst(){
     const p=await mgMem('get','profile_main');
     if(p&&p.success&&p.data&&p.data.value){
       const cp=JSON.parse(p.data.value);
-      if(cp.l1){S.set('l1',cp.l1);S.set('l2',cp.l2||{});S.set('l3',cp.l3||{});draw();const el=document.getElementById('cloudnote');if(el)el.textContent='Synchronisé avec le cloud ✓';}
+      if(cp.l1){S.set('l1',cp.l1);S.set('l2',cp.l2||{});S.set('l3',Object.assign({},S.get('l3')||{},cp.l3||{}));draw();const el=document.getElementById('cloudnote');if(el)el.textContent='Synchronisé avec le cloud ✓';}
     } else { const el=document.getElementById('cloudnote'); if(el&&!S.get('l1'))el.textContent='Aucun profil dans le cloud. Crée ton profil ou remplis-le depuis ton IA.'; }
   }catch(e){}
   /* usage réel */

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><title>Créer mon profil — MindGuard</title><meta name="description" content="MindGuard donne une mémoire à ton IA. Tu remplis un profil une fois, elle s'adapte à toi partout."><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css?v=20261214"></head><body data-p="start">
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Créer mon profil — MindGuard</title><meta name="description" content="MindGuard donne une mémoire à ton IA. Tu remplis un profil une fois, elle s'adapte à toi partout."><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css?v=20261214"></head><body data-p="index">
 <main class="w" style="max-width:560px;padding-top:30px"><div class="bar"><i id="pg" style="width:33%"></i></div><p class="mut" id="st" style="margin:8px 0 0;font-size:.85rem">Étape 1 sur 3</p>
 <section class="card" style="margin-top:14px" data-s="1"><h2>L'essentiel</h2><p class="mut">Un surnom suffit. Jamais besoin de ton vrai nom.</p>
 <label>Surnom *</label><input class="in" id="nick" placeholder="Ex : Kodjo" maxlength="30">
@@ -13,7 +13,7 @@
 <label>Objectif du mois</label><input class="in" id="goal" placeholder="Ex : obtenir 10 clients">
 <label>Instructions personnalisées pour l'IA</label><textarea class="in" id="instr" rows="3" placeholder="Ex : parle-moi simplement, cite des exemples locaux, évite le jargon…"></textarea>
 <label>Ta routine / agenda (facultatif)</label><input class="in" id="routine" placeholder="Ex : cours le matin, boutique l'après-midi"></section>
-<section class="card hide" style="margin-top:14px" data-s="3"><h2>Ton espace privé</h2><p class="mut">Facultatif. Cette couche est chiffrée. Tu peux tout effacer à tout moment.</p>
+<section class="card hide" style="margin-top:14px" data-s="3"><h2>Ton espace privé</h2><p class="mut">Facultatif. Tu peux tout effacer à tout moment.</p>
 <label>Date de naissance</label><input class="in" type="date" id="dob"><label>Tes valeurs</label><input class="in" id="val" placeholder="Honnêteté, famille…"><label>Tes limites (ce que l'IA doit éviter)</label><input class="in" id="lim"><label>Contexte personnel</label><textarea class="in" id="ctx" rows="3"></textarea>
 <label>Champs personnalisés</label><p class="mut" style="font-size:.85rem">Ajoute autant de rubriques que tu veux (ex : « Ma boutique », « Ma promo », « Mon budget »…).</p>
 <div id="cfields"></div><button class="btn g" id="addf" style="margin-top:8px;padding:8px 14px;font-size:.9rem">+ Ajouter un champ</button></section>
@@ -27,7 +27,7 @@ function show(){$$('[data-s]').forEach(s=>s.classList.toggle('hide',s.dataset.s!
 function done(){const l1={nickname:$('#nick').value.trim(),publicAlias:$('#pubnick').value.trim(),lang:V.lang,style:V.style,tz:$('#tz').value};const l2={level:V.level,projects:$('#proj').value.split('\n').map(x=>x.trim()).filter(Boolean),tools:$('#tools').value,goal:$('#goal').value,instructions:$('#instr').value,routine:$('#routine').value};const custom=$$('#cfields > div').map(d=>({label:$('.cf-l',d).value.trim(),value:$('.cf-v',d).value.trim()})).filter(f=>f.label&&f.value);const l3={dob:$('#dob').value,values:$('#val').value,limits:$('#lim').value,context:$('#ctx').value,custom};S.set('l1',l1);S.set('l2',l2);S.set('l3',l3);
 const MG_API='https://mindguard-mcp.chariowbusiness900.workers.dev';
 function mgPush(key,value){return fetch(MG_API+'/memory',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'store',key,value})}).then(r=>r.json()).catch(()=>null)};
-mgPush('profile_main', JSON.stringify({l1,l2,l3})).then(r=>{toast(r&&r.success?'Profil synchronisé sur le cloud ✓':'Cloud indisponible, profil gardé en local')});
+mgPush('profile_main', JSON.stringify({l1,l2,l3:{values:l3.values,limits:l3.limits,context:l3.context,custom:l3.custom}})).then(r=>{toast(r&&r.success?'Profil synchronisé sur le cloud ✓':'Cloud indisponible, profil gardé en local')});
 location.href='connect.html?ok=1'}
 $('#next').onclick=()=>{if(st==1&&!$('#nick').value.trim())return toast('Un surnom est nécessaire');st==3?done():(st++,show())};
 $('#skip').onclick=()=>st==3?done():(st++,show());
