@@ -10,3 +10,4 @@ const logo='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="
 const links=c=>P.map(([p,n])=>`<a href="${p}.html"${p==cur?' class="on"':''}>${n}</a>`).join('');
 document.body.insertAdjacentHTML('afterbegin',`<header class="top"><div class="w"><a class="logo" href="index.html">${logo}MindGuard</a><nav class="d">${links()}<a class="btn" style="color:#fff;padding:8px 16px" href="index.html">Commencer</a></nav></div></header>`);
 document.body.insertAdjacentHTML('beforeend',`<nav class="m">${links()}</nav><footer><div class="w">MindGuard © 2026 · Ta mémoire, tes règles. · <a href="pricing.html">Tarifs</a></div></footer>`);
+document.querySelector('head').insertAdjacentHTML('afterbegin','<link rel="icon" type="image/svg+xml" href="https://mindguard.chariowbusiness900.workers.dev/favicon.svg">');
