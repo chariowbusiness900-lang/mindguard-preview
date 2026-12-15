@@ -2,7 +2,7 @@
 <main class="w" style="padding-top:30px"><div id="app"></div></main>
 <script src="assets/app.js?v=20261214"></script><script>
 function draw(){const a=S.get('l1'),b=S.get('l2')||{},c=S.get('l3')||{},app=$('#app');
-if(!a){app.innerHTML='<div class="card c"><h2>Pas encore de profil</h2><p class="mut" style="margin:8px 0 16px">Crée-le en 2 minutes.</p><a class="btn" href="index.html">Créer mon profil</a></div>';return}
+if(!a){app.innerHTML='<div class="card c"><h2>Pas encore de profil</h2><p class="mut" style="margin:8px 0 16px">Crée-le en 2 minutes.</p><a class="btn" href="index.html">Créer mon profil</a> <button class="btn g" data-login style="margin-left:8px">J\'ai déjà un code</button></div>';return}
 const pr=(b.projects||[]).map((p,i)=>`<li style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">${esc(p)}<a href="#" data-d="${i}" class="mut">Retirer</a></li>`).join('')||'<p class="mut">Aucun projet.</p>';
 const priv=Object.values(c).some(Boolean);
 app.innerHTML=`<h1 style="font-size:2rem">Salut ${esc(a.nickname)} 👋</h1><div class="grid" style="margin-top:20px">
@@ -28,9 +28,11 @@ function pushCloud(){const a=S.get('l1');if(!a||!S.get('code'))return;const c=S.
 async function enableCloud(){const a=S.get('l1');if(!a)return;try{const r=await fetch(API+'/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:a.nickname})}).then(x=>x.json());if(r&&r.code){S.set('code',r.code);await pushCloud();renderCode();cloudFirst();toast('Sauvegarde cloud activée')}else toast((r&&r.error)||'Impossible pour le moment')}catch(e){toast('Impossible pour le moment')}}
 function renderCode(){const box=document.getElementById('codebox');if(!box)return;const c=S.get('code');
 if(!c){box.innerHTML='<button class="btn" id="en" style="padding:8px 14px;font-size:.9rem">Activer la sauvegarde cloud</button>';$('#en').onclick=enableCloud;return}
-box.innerHTML='<p class="mut" style="font-size:.85rem;margin-bottom:6px">Ton code personnel connecte ton IA à ta mémoire. Garde-le en lieu sûr et ne le partage pas.</p><div class="url"><span class="mono" id="cv">mgk_••••••••••••</span><button id="cs">Afficher</button><button id="cc">Copier</button></div><div class="row" style="margin-top:8px"><button class="btn g" id="cr" style="padding:8px 14px;font-size:.9rem">Générer un nouveau code</button></div>';
+box.innerHTML='<p class="mut" style="font-size:.85rem;margin-bottom:6px">Ton code personnel connecte ton IA à ta mémoire. Garde-le en lieu sûr et ne le partage pas.</p><div class="url"><span class="mono" id="cv">mgk_••••••••••••</span><button id="cs">Afficher</button><button id="cc">Copier</button><button id="cd">Télécharger</button></div><div class="row" style="margin-top:8px"><button class="btn g" id="cr" style="padding:8px 14px;font-size:.9rem">Générer un nouveau code</button><button class="btn g" id="lo" style="padding:8px 14px;font-size:.9rem">Me déconnecter de cet appareil</button></div>';
 $('#cs').onclick=()=>{const v=$('#cv');const sh=v.dataset.s==='1';v.dataset.s=sh?'0':'1';v.textContent=sh?'mgk_••••••••••••':c;$('#cs').textContent=sh?'Afficher':'Masquer'};
 $('#cc').onclick=()=>copy(c);
+$('#cd').onclick=()=>downloadCode(c);
+$('#lo').onclick=()=>modal('<h3>Se déconnecter ?</h3><p class="mut" style="margin-top:8px">Ton profil reste sauvegardé dans le cloud. Pour le retrouver, il te faudra ton code personnel : assure-toi de l\'avoir noté.</p>',()=>{S.clear();location.href='index.html'},'Me déconnecter');
 $('#cr').onclick=()=>modal('<h3>Nouveau code ?</h3><p class="mut" style="margin-top:8px">L\'ancien code ne marchera plus : tes IA connectées avec une clé devront être reconnectées.</p>',async()=>{const r=await fetch(API+'/api/rotate-code',{method:'POST',headers:hdr()}).then(x=>x.json()).catch(()=>null);if(r&&r.code){S.set('code',r.code);renderCode();toast('Nouveau code généré')}else toast('Échec')},'Générer')}
 async function cloudFirst(){
   const el=document.getElementById('cloudnote');renderCode();
